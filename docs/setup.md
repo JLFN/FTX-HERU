@@ -117,15 +117,17 @@ WiFi and admin password from scratch.
 
 ## Over-the-air updates
 
-Set an OTA password of at least eight characters, save, and restart. Then edit
-the `esp32dev_ota` environment in `platformio.ini` so `upload_port` and the
-`--auth` value match the device, and run:
+Set an OTA password of at least eight characters, save, and restart. Set
+`upload_port` in the `esp32dev_ota` environment to the device, export the same
+password, and upload:
 
 ```bash
+export HERU_OTA_PASSWORD='the password from Settings'
 .venv/bin/pio run -e esp32dev_ota -t upload
 ```
 
 `upload_port` accepts the mDNS name `heru-ftx-xxxx.local` or the IP address.
+The password is read from the environment and is not stored in the repository.
 If OTA is not needed, leave the password empty; the listener stays disabled.
 
 ## Storing secrets
