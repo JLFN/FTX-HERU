@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/JLFN/FTX-HERU/schema/settings.schema.json",
+  "title": "HERU FTX settings export",
+  "description": "Shape of GET /api/settings. Secrets are never included: only *_set booleans are reported.",
+  "type": "object",
+  "required": ["node_id", "friendly_name", "wifi", "mqtt", "modbus", "poll_interval_ms", "response_timeout_ms", "admin_password_set", "ota_password_set"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "node_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]{1,24}$"
+    },
+    "friendly_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 48
+    },
+    "wifi": {
+      "type": "object",
+      "required": ["ssid", "password_set", "ap_password_set", "static_ip", "ip", "gateway", "subnet", "dns"],
+      "additionalProperties": false,
+      "properties": {
+        "ssid": { "type": "string", "maxLength": 32 },
+        "password_set": { "type": "boolean" },
+        "ap_password_set": { "type": "boolean" },
+        "static_ip": { "type": "boolean" },
+        "ip": { "type": "string" },
+        "gateway": { "type": "string" },
+        "subnet": { "type": "string" },
+        "dns": { "type": "string" }
+      }
+    },
+    "mqtt": {
+      "type": "object",
+      "required": ["enabled", "host", "port", "user", "password_set", "base_topic", "discovery", "discovery_prefix"],
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "host": { "type": "string", "maxLength": 63 },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "user": { "type": "string", "maxLength": 63 },
+        "password_set": { "type": "boolean" },
+        "base_topic": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "discovery": { "type": "boolean" },
+        "discovery_prefix": { "type": "string", "minLength": 1, "maxLength": 32 }
+      }
+    },
+    "modbus": {
+      "type": "object",
+      "required": ["port", "unit_id"],
+      "additionalProperties": false,
+      "properties": {
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "unit_id": { "type": "integer", "minimum": 1, "maximum": 247 }
+      }
+    },
+    "poll_interval_ms": {
+      "type": "integer",
+      "minimum": 250,
+      "maximum": 60000
+    },
+    "response_timeout_ms": {
+      "type": "integer",
+      "minimum": 20,
+      "maximum": 2000
+    },
+    "admin_password_set": { "type": "boolean" },
+    "ota_password_set": { "type": "boolean" }
+  }
+}

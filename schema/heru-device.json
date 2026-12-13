@@ -1,0 +1,409 @@
+{
+  "$schema": "./heru-device.schema.json",
+  "profileVersion": 1,
+  "device": {
+    "manufacturer": "Heru",
+    "model": "FTX ventilation unit with nRF905 remote",
+    "firmware": "2.0.0",
+    "description": "Reverse-engineered 868 MHz link used by the HERU FTX remote. The bridge replays captured frames because the application checksum could not be reproduced."
+  },
+  "radio": {
+    "chip": "nRF905",
+    "band": "868 MHz (EUROPE)",
+    "payloadWidth": 32,
+    "spiHz": 1000000,
+    "configurationRegisters": [117, 14, 68, 32, 32, 108, 211, 90, 226, 216],
+    "hardwareAddress": "6C:D3:5A:E2",
+    "pins": {
+      "csn": 5,
+      "ce": 4,
+      "txen": 16,
+      "pwr": 17,
+      "dr": 34,
+      "sck": 18,
+      "miso": 19,
+      "mosi": 23
+    }
+  },
+  "application": {
+    "unitAddress": "CC:64:4A:B0",
+    "remoteAddress": "04:D9:A9",
+    "frame": {
+      "lengthByteOffset": 0,
+      "offsetDestination": 1,
+      "offsetSource": 5,
+      "offsetCommand": 8,
+      "offsetPayload": 10,
+      "checksumBytes": 2,
+      "checksumAlgorithm": "unknown",
+      "checksumNote": "No standard CRC16 variant reproduced the six captured frames. Frames are replayed byte for byte; new commands must be captured from the physical remote."
+    },
+    "commands": [
+      {
+        "name": "poll_status_a",
+        "command": "0x019A",
+        "direction": "remote_to_unit",
+        "frame": "0B CC 64 4A B0 04 D9 A9 01 9A 86 58",
+        "response": "0x159B",
+        "description": "Request the temperature block. The unit answers with 0x159B."
+      },
+      {
+        "name": "poll_status_b",
+        "command": "0x019B",
+        "direction": "remote_to_unit",
+        "frame": "0B CC 64 4A B0 04 D9 A9 01 9B 96 79",
+        "response": "0x159A",
+        "description": "Request the state block. The unit answers with 0x159A."
+      },
+      {
+        "name": "away_on",
+        "command": "0x0241",
+        "direction": "remote_to_unit",
+        "frame": "0C CC 64 4A B0 04 D9 A9 02 41 01 29 E2",
+        "description": "Enable away mode. Payload byte 01."
+      },
+      {
+        "name": "away_off",
+        "command": "0x0241",
+        "direction": "remote_to_unit",
+        "frame": "0C CC 64 4A B0 04 D9 A9 02 41 00 39 C3",
+        "description": "Disable away mode. Payload byte 00."
+      },
+      {
+        "name": "boost_on",
+        "command": "0x0240",
+        "direction": "remote_to_unit",
+        "frame": "0C CC 64 4A B0 04 D9 A9 02 40 01 1A D3",
+        "description": "Enable forced operation (boost). Payload byte 01."
+      },
+      {
+        "name": "boost_off",
+        "command": "0x0240",
+        "direction": "remote_to_unit",
+        "frame": "0C CC 64 4A B0 04 D9 A9 02 40 00 0A F2",
+        "description": "Disable forced operation (boost). Payload byte 00."
+      }
+    ],
+    "responses": [
+      {
+        "command": "0x159B",
+        "name": "temperatures",
+        "description": "Four signed temperatures in tenths of a degree Celsius.",
+        "fields": [
+          {
+            "name": "outdoor_air",
+            "offset": 10,
+            "type": "int16",
+            "scale": 0.1,
+            "unit": "°C",
+            "description": "Uteluft in, outside air entering the unit."
+          },
+          {
+            "name": "extract_air",
+            "offset": 12,
+            "type": "int16",
+            "scale": 0.1,
+            "unit": "°C",
+            "description": "Franluft hus, air extracted from the house."
+          },
+          {
+            "name": "supply_air",
+            "offset": 14,
+            "type": "int16",
+            "scale": 0.1,
+            "unit": "°C",
+            "description": "Tilluft hus, air supplied to the house."
+          },
+          {
+            "name": "exhaust_air",
+            "offset": 16,
+            "type": "int16",
+            "scale": 0.1,
+            "unit": "°C",
+            "description": "Avluft ut, air exhausted outdoors."
+          }
+        ]
+      },
+      {
+        "command": "0x159A",
+        "name": "status",
+        "description": "Fan speeds and the away and boost flags.",
+        "fields": [
+          {
+            "name": "boost",
+            "offset": 17,
+            "type": "bool",
+            "description": "Forcering flag reported by the unit."
+          },
+          {
+            "name": "away",
+            "offset": 19,
+            "type": "bool",
+            "description": "Bortalage flag reported by the unit."
+          },
+          {
+            "name": "supply_fan_rpm",
+            "offset": 26,
+            "type": "uint16",
+            "unit": "rpm",
+            "description": "Tilluftsfläkt speed."
+          },
+          {
+            "name": "extract_fan_rpm",
+            "offset": 28,
+            "type": "uint16",
+            "unit": "rpm",
+            "description": "Frånluftsfläkt speed."
+          }
+        ]
+      }
+    ]
+  },
+  "modbus": {
+    "portDefault": 502,
+    "unitIdDefault": 1,
+    "holdingRegisters": [
+      {
+        "address": 0,
+        "name": "outdoor_air",
+        "type": "int16",
+        "scale": 0.1,
+        "unit": "°C",
+        "access": "ro",
+        "description": "Uteluft in, tenths of a degree Celsius."
+      },
+      {
+        "address": 1,
+        "name": "exhaust_air",
+        "type": "int16",
+        "scale": 0.1,
+        "unit": "°C",
+        "access": "ro",
+        "description": "Avluft ut, tenths of a degree Celsius."
+      },
+      {
+        "address": 2,
+        "name": "supply_air",
+        "type": "int16",
+        "scale": 0.1,
+        "unit": "°C",
+        "access": "ro",
+        "description": "Tilluft hus, tenths of a degree Celsius."
+      },
+      {
+        "address": 3,
+        "name": "extract_air",
+        "type": "int16",
+        "scale": 0.1,
+        "unit": "°C",
+        "access": "ro",
+        "description": "Franluft hus, tenths of a degree Celsius."
+      },
+      {
+        "address": 4,
+        "name": "supply_fan_rpm",
+        "type": "uint16",
+        "unit": "rpm",
+        "access": "ro",
+        "description": "Tilluftsfläkt speed."
+      },
+      {
+        "address": 5,
+        "name": "extract_fan_rpm",
+        "type": "uint16",
+        "unit": "rpm",
+        "access": "ro",
+        "description": "Frånluftsfläkt speed."
+      },
+      {
+        "address": 6,
+        "name": "away",
+        "type": "bool",
+        "access": "ro",
+        "description": "Away mode reported by the unit."
+      },
+      {
+        "address": 7,
+        "name": "boost",
+        "type": "bool",
+        "access": "ro",
+        "description": "Forced operation reported by the unit."
+      },
+      {
+        "address": 10,
+        "name": "away_command",
+        "type": "uint16",
+        "access": "rw",
+        "description": "Write 1 for away on, 0 for away off."
+      },
+      {
+        "address": 11,
+        "name": "boost_command",
+        "type": "uint16",
+        "access": "rw",
+        "description": "Write 1 for boost on, 0 for boost off."
+      },
+      {
+        "address": 20,
+        "name": "uptime_seconds",
+        "type": "uint16",
+        "unit": "s",
+        "access": "ro",
+        "description": "Seconds since boot, wrapping at 65536."
+      },
+      {
+        "address": 21,
+        "name": "wifi_rssi",
+        "type": "int16",
+        "unit": "dBm",
+        "access": "ro",
+        "description": "WiFi signal strength."
+      },
+      {
+        "address": 22,
+        "name": "valid_frames",
+        "type": "uint16",
+        "access": "ro",
+        "description": "Valid radio frames received, wrapping at 65536."
+      },
+      {
+        "address": 23,
+        "name": "radio_timeouts",
+        "type": "uint16",
+        "access": "ro",
+        "description": "Poll timeouts, wrapping at 65536."
+      },
+      {
+        "address": 24,
+        "name": "last_frame_age_seconds",
+        "type": "uint16",
+        "unit": "s",
+        "access": "ro",
+        "description": "Age of the last valid frame. 65535 means no frame has been seen."
+      }
+    ]
+  },
+  "mqtt": {
+    "baseTopicDefault": "heru",
+    "discoveryPrefixDefault": "homeassistant",
+    "topicRoot": "<base>/<node>",
+    "entities": [
+      {
+        "object_id": "outdoor_air",
+        "name": "Outdoor air",
+        "kind": "sensor",
+        "state_topic": "temperature/outdoor_air",
+        "register": 0,
+        "device_class": "temperature",
+        "unit": "°C",
+        "state_class": "measurement",
+        "description": "Outside air entering the unit."
+      },
+      {
+        "object_id": "extract_air",
+        "name": "Extract air",
+        "kind": "sensor",
+        "state_topic": "temperature/extract_air",
+        "register": 3,
+        "device_class": "temperature",
+        "unit": "°C",
+        "state_class": "measurement",
+        "description": "Air extracted from the house."
+      },
+      {
+        "object_id": "supply_air",
+        "name": "Supply air",
+        "kind": "sensor",
+        "state_topic": "temperature/supply_air",
+        "register": 2,
+        "device_class": "temperature",
+        "unit": "°C",
+        "state_class": "measurement",
+        "description": "Air supplied to the house."
+      },
+      {
+        "object_id": "exhaust_air",
+        "name": "Exhaust air",
+        "kind": "sensor",
+        "state_topic": "temperature/exhaust_air",
+        "register": 1,
+        "device_class": "temperature",
+        "unit": "°C",
+        "state_class": "measurement",
+        "description": "Air exhausted outdoors."
+      },
+      {
+        "object_id": "supply_fan",
+        "name": "Supply fan",
+        "kind": "sensor",
+        "state_topic": "fan/supply",
+        "register": 4,
+        "unit": "rpm",
+        "state_class": "measurement",
+        "description": "Supply fan speed."
+      },
+      {
+        "object_id": "extract_fan",
+        "name": "Extract fan",
+        "kind": "sensor",
+        "state_topic": "fan/extract",
+        "register": 5,
+        "unit": "rpm",
+        "state_class": "measurement",
+        "description": "Extract fan speed."
+      },
+      {
+        "object_id": "wifi_rssi",
+        "name": "WiFi signal",
+        "kind": "sensor",
+        "state_topic": "diagnostic/rssi",
+        "register": 21,
+        "device_class": "signal_strength",
+        "unit": "dBm",
+        "state_class": "measurement",
+        "entity_category": "diagnostic",
+        "description": "WiFi signal strength."
+      },
+      {
+        "object_id": "uptime",
+        "name": "Uptime",
+        "kind": "sensor",
+        "state_topic": "diagnostic/uptime",
+        "register": 20,
+        "device_class": "duration",
+        "unit": "s",
+        "state_class": "total_increasing",
+        "entity_category": "diagnostic",
+        "description": "Seconds since boot."
+      },
+      {
+        "object_id": "radio_timeouts",
+        "name": "Radio timeouts",
+        "kind": "sensor",
+        "state_topic": "diagnostic/timeouts",
+        "register": 23,
+        "state_class": "total_increasing",
+        "entity_category": "diagnostic",
+        "description": "Poll timeouts since boot."
+      },
+      {
+        "object_id": "away",
+        "name": "Away mode",
+        "kind": "switch",
+        "state_topic": "away",
+        "command_topic": "away/set",
+        "register": 10,
+        "description": "Away mode control."
+      },
+      {
+        "object_id": "boost",
+        "name": "Boost",
+        "kind": "switch",
+        "state_topic": "boost",
+        "command_topic": "boost/set",
+        "register": 11,
+        "description": "Forced operation control."
+      }
+    ]
+  }
+}

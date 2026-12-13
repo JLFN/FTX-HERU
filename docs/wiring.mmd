@@ -1,0 +1,39 @@
+flowchart TB
+  subgraph ESP["ESP32 DevKit · ESP32-WROOM-32"]
+    direction TB
+    E3V3["3V3"]
+    EGND["GND"]
+    E18["GPIO18"]
+    E19["GPIO19"]
+    E23["GPIO23"]
+    E5["GPIO5"]
+    E4["GPIO4"]
+    E16["GPIO16"]
+    E17["GPIO17"]
+    E34["GPIO34"]
+  end
+
+  subgraph NRF["nRF905 module · 3.3 V only"]
+    direction TB
+    NVCC["VCC"]
+    NGND["GND"]
+    NSCK["SCK"]
+    NMISO["MISO"]
+    NMOSI["MOSI"]
+    NCSN["CSN"]
+    NCE["TRX_CE"]
+    NTXEN["TXEN"]
+    NPWR["PWR"]
+    NDR["DR"]
+  end
+
+  E3V3 -->|3.3 V| NVCC
+  EGND -->|ground| NGND
+  E18 -->|SPI clock| NSCK
+  NMISO -->|SPI data in| E19
+  E23 -->|SPI data out| NMOSI
+  E5 -->|chip select| NCSN
+  E4 -->|TX/RX enable| NCE
+  E16 -->|TX select| NTXEN
+  E17 -->|power on| NPWR
+  NDR -->|data ready| E34

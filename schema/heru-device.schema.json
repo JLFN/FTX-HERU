@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/JLFN/FTX-HERU/schema/heru-device.schema.json",
+  "title": "HERU FTX device profile",
+  "description": "Machine-readable description of the reverse-engineered HERU FTX radio protocol, Modbus register map and Home Assistant entities.",
+  "type": "object",
+  "required": ["profileVersion", "device", "radio", "application", "modbus", "mqtt"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "profileVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "device": {
+      "type": "object",
+      "required": ["manufacturer", "model", "firmware", "description"],
+      "additionalProperties": false,
+      "properties": {
+        "manufacturer": { "type": "string", "minLength": 1 },
+        "model": { "type": "string", "minLength": 1 },
+        "firmware": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "radio": {
+      "type": "object",
+      "required": ["chip", "band", "payloadWidth", "spiHz", "configurationRegisters", "hardwareAddress", "pins"],
+      "additionalProperties": false,
+      "properties": {
+        "chip": { "const": "nRF905" },
+        "band": { "type": "string", "minLength": 1 },
+        "payloadWidth": { "type": "integer", "minimum": 1, "maximum": 32 },
+        "spiHz": { "type": "integer", "minimum": 100000, "maximum": 10000000 },
+        "configurationRegisters": {
+          "type": "array",
+          "minItems": 10,
+          "maxItems": 10,
+          "items": { "type": "integer", "minimum": 0, "maximum": 255 }
+        },
+        "hardwareAddress": {
+          "type": "string",
+          "pattern": "^([0-9A-F]{2}:){3}[0-9A-F]{2}$"
+        },
+        "pins": {
+          "type": "object",
+          "required": ["csn", "ce", "txen", "pwr", "dr", "sck", "miso", "mosi"],
+          "additionalProperties": false,
+          "properties": {
+            "csn": { "type": "integer", "minimum": 0, "maximum": 48 },
+            "ce": { "type": "integer", "minimum": 0, "maximum": 48 },
+            "txen": { "type": "integer", "minimum": 0, "maximum": 48 },
+            "pwr": { "type": "integer", "minimum": 0, "maximum": 48 },
+            "dr": { "type": "integer", "minimum": 0, "maximum": 48 },
+            "sck": { "type": "integer", "minimum": 0, "maximum": 48 },
+            "miso": { "type": "integer", "minimum": 0, "maximum": 48 },
+            "mosi": { "type": "integer", "minimum": 0, "maximum": 48 }
+          }
+        }
+      }
+    },
+    "application": {
+      "type": "object",
+      "required": ["unitAddress", "remoteAddress", "frame", "commands", "responses"],
+      "additionalProperties": false,
+      "properties": {
+        "unitAddress": {
+          "type": "string",
+          "pattern": "^([0-9A-F]{2}:){3}[0-9A-F]{2}$"
+        },
+        "remoteAddress": {
+          "type": "string",
+          "pattern": "^([0-9A-F]{2}:){2}[0-9A-F]{2}$"
+        },
+        "frame": {
+          "type": "object",
+          "required": ["lengthByteOffset", "offsetDestination", "offsetSource", "offsetCommand", "offsetPayload", "checksumBytes", "checksumAlgorithm", "checksumNote"],
+          "additionalProperties": false,
+          "properties": {
+            "lengthByteOffset": { "type": "integer", "minimum": 0, "maximum": 31 },
+            "offsetDestination": { "type": "integer", "minimum": 0, "maximum": 31 },
+            "offsetSource": { "type": "integer", "minimum": 0, "maximum": 31 },
+            "offsetCommand": { "type": "integer", "minimum": 0, "maximum": 31 },
+            "offsetPayload": { "type": "integer", "minimum": 0, "maximum": 31 },
+            "checksumBytes": { "type": "integer", "minimum": 0, "maximum": 8 },
+            "checksumAlgorithm": { "type": "string", "minLength": 1 },
+            "checksumNote": { "type": "string", "minLength": 1 }
+          }
+        },
+        "commands": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/command" }
+        },
+        "responses": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/response" }
+        }
+      }
+    },
+    "modbus": {
+      "type": "object",
+      "required": ["portDefault", "unitIdDefault", "holdingRegisters"],
+      "additionalProperties": false,
+      "properties": {
+        "portDefault": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "unitIdDefault": { "type": "integer", "minimum": 1, "maximum": 247 },
+        "holdingRegisters": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/register" }
+        }
+      }
+    },
+    "mqtt": {
+      "type": "object",
+      "required": ["baseTopicDefault", "discoveryPrefixDefault", "topicRoot", "entities"],
+      "additionalProperties": false,
+      "properties": {
+        "baseTopicDefault": { "type": "string", "minLength": 1 },
+        "discoveryPrefixDefault": { "type": "string", "minLength": 1 },
+        "topicRoot": { "type": "string", "minLength": 1 },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/entity" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "hexFrame": {
+      "type": "string",
+      "pattern": "^[0-9A-F]{2}( [0-9A-F]{2})*$"
+    },
+    "command": {
+      "type": "object",
+      "required": ["name", "command", "direction", "frame", "description"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "command": { "type": "string", "pattern": "^0x[0-9A-F]{4}$" },
+        "direction": { "enum": ["remote_to_unit", "unit_to_remote"] },
+        "frame": { "$ref": "#/$defs/hexFrame" },
+        "response": { "type": "string", "pattern": "^0x[0-9A-F]{4}$" },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "response": {
+      "type": "object",
+      "required": ["command", "name", "description", "fields"],
+      "additionalProperties": false,
+      "properties": {
+        "command": { "type": "string", "pattern": "^0x[0-9A-F]{4}$" },
+        "name": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "description": { "type": "string", "minLength": 1 },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/frameField" }
+        }
+      }
+    },
+    "frameField": {
+      "type": "object",
+      "required": ["name", "offset", "type", "description"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "offset": { "type": "integer", "minimum": 0, "maximum": 31 },
+        "type": { "enum": ["int16", "uint16", "uint8", "bool"] },
+        "scale": { "type": "number", "exclusiveMinimum": 0 },
+        "unit": { "type": "string" },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "register": {
+      "type": "object",
+      "required": ["address", "name", "type", "access", "description"],
+      "additionalProperties": false,
+      "properties": {
+        "address": { "type": "integer", "minimum": 0, "maximum": 65535 },
+        "name": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "type": { "enum": ["int16", "uint16", "bool"] },
+        "scale": { "type": "number", "exclusiveMinimum": 0 },
+        "unit": { "type": "string" },
+        "access": { "enum": ["ro", "rw"] },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "entity": {
+      "type": "object",
+      "required": ["object_id", "name", "kind", "state_topic", "register", "description"],
+      "additionalProperties": false,
+      "properties": {
+        "object_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "name": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["sensor", "switch"] },
+        "state_topic": { "type": "string", "minLength": 1 },
+        "command_topic": { "type": "string", "minLength": 1 },
+        "register": { "type": "integer", "minimum": 0, "maximum": 65535 },
+        "device_class": { "type": "string" },
+        "unit": { "type": "string" },
+        "state_class": { "type": "string" },
+        "entity_category": { "enum": ["diagnostic", "config"] },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

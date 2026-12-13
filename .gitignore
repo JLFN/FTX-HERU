@@ -1,0 +1,8 @@
+# PlatformIO build output
+.pio/
+.venv-pio/
+
+# Editor and OS noise
+.vscode/
+.DS_Store
+*.bak

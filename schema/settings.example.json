@@ -1,0 +1,33 @@
+{
+  "$schema": "./settings.schema.json",
+  "node_id": "heru_ftx",
+  "friendly_name": "HERU FTX",
+  "wifi": {
+    "ssid": "example",
+    "password_set": true,
+    "ap_password_set": true,
+    "static_ip": false,
+    "ip": "",
+    "gateway": "",
+    "subnet": "255.255.255.0",
+    "dns": ""
+  },
+  "mqtt": {
+    "enabled": true,
+    "host": "192.168.1.10",
+    "port": 1883,
+    "user": "heru",
+    "password_set": true,
+    "base_topic": "heru",
+    "discovery": true,
+    "discovery_prefix": "homeassistant"
+  },
+  "modbus": {
+    "port": 502,
+    "unit_id": 1
+  },
+  "poll_interval_ms": 1000,
+  "response_timeout_ms": 120,
+  "admin_password_set": true,
+  "ota_password_set": true
+}

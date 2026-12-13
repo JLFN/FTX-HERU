@@ -1,0 +1,187 @@
+# Manual Modbus TCP configuration for Home Assistant (2026 syntax).
+#
+# Only use this if you are not using MQTT discovery. Running both creates
+# duplicate entities. Copy the block into configuration.yaml, change host and
+# port to match the bridge, and restart Home Assistant.
+#
+# The old 2019 file used `platform: modbus` under `sensor:`; that style has been
+# removed from Home Assistant. This file uses the current `modbus:` hub format.
+
+modbus:
+  - name: heru_ftx
+    type: tcp
+    host: 192.168.1.226
+    port: 502
+    delay: 0
+    message_wait_milliseconds: 20
+    timeout: 3
+
+    sensors:
+      - name: "HERU outdoor air"
+        unique_id: heru_outdoor_air
+        slave: 1
+        address: 0
+        input_type: holding
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 10
+
+      - name: "HERU exhaust air"
+        unique_id: heru_exhaust_air
+        slave: 1
+        address: 1
+        input_type: holding
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 10
+
+      - name: "HERU supply air"
+        unique_id: heru_supply_air
+        slave: 1
+        address: 2
+        input_type: holding
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 10
+
+      - name: "HERU extract air"
+        unique_id: heru_extract_air
+        slave: 1
+        address: 3
+        input_type: holding
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        scan_interval: 10
+
+      - name: "HERU supply fan"
+        unique_id: heru_supply_fan
+        slave: 1
+        address: 4
+        input_type: holding
+        data_type: uint16
+        unit_of_measurement: "rpm"
+        state_class: measurement
+        scan_interval: 10
+
+      - name: "HERU extract fan"
+        unique_id: heru_extract_fan
+        slave: 1
+        address: 5
+        input_type: holding
+        data_type: uint16
+        unit_of_measurement: "rpm"
+        state_class: measurement
+        scan_interval: 10
+
+      - name: "HERU away state"
+        unique_id: heru_away_state
+        slave: 1
+        address: 6
+        input_type: holding
+        data_type: uint16
+        scan_interval: 10
+
+      - name: "HERU boost state"
+        unique_id: heru_boost_state
+        slave: 1
+        address: 7
+        input_type: holding
+        data_type: uint16
+        scan_interval: 10
+
+      - name: "HERU uptime"
+        unique_id: heru_uptime
+        slave: 1
+        address: 20
+        input_type: holding
+        data_type: uint16
+        unit_of_measurement: "s"
+        device_class: duration
+        state_class: total_increasing
+        scan_interval: 60
+
+      - name: "HERU WiFi signal"
+        unique_id: heru_wifi_rssi
+        slave: 1
+        address: 21
+        input_type: holding
+        data_type: int16
+        unit_of_measurement: "dBm"
+        device_class: signal_strength
+        state_class: measurement
+        scan_interval: 60
+
+      - name: "HERU valid radio frames"
+        unique_id: heru_valid_frames
+        slave: 1
+        address: 22
+        input_type: holding
+        data_type: uint16
+        state_class: total_increasing
+        scan_interval: 30
+
+      - name: "HERU radio timeouts"
+        unique_id: heru_radio_timeouts
+        slave: 1
+        address: 23
+        input_type: holding
+        data_type: uint16
+        state_class: total_increasing
+        scan_interval: 30
+
+      - name: "HERU last frame age"
+        unique_id: heru_last_frame_age
+        slave: 1
+        address: 24
+        input_type: holding
+        data_type: uint16
+        unit_of_measurement: "s"
+        device_class: duration
+        state_class: measurement
+        nan_value: 65535
+        scan_interval: 10
+
+    switches:
+      - name: "HERU away mode"
+        unique_id: heru_away
+        slave: 1
+        address: 10
+        write_type: holding
+        command_on: 1
+        command_off: 0
+        verify:
+          input_type: holding
+          address: 10
+          state_on: 1
+          state_off: 0
+        scan_interval: 10
+
+      - name: "HERU boost"
+        unique_id: heru_boost
+        slave: 1
+        address: 11
+        write_type: holding
+        command_on: 1
+        command_off: 0
+        verify:
+          input_type: holding
+          address: 11
+          state_on: 1
+          state_off: 0
+        scan_interval: 10
