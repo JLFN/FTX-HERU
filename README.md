@@ -189,12 +189,12 @@ firmware 2.0.0. The host suite passes 20 of 20 tests.
 
 ## Branches
 
-- `dev` is this 2026 refactor and the development line.
+- `master` is the stable 2026 refactor and the GitHub default branch.
+- `dev` is the development line for the next changes.
 - `legacy` is the original 2019 code, also tagged `v1.0-2019`.
-- `master` still points at the original commit until `dev` is promoted.
 
-The `legacy/` directory on `dev` contains the same original sketches, YAML and
-Swedish readme, so the old material travels with the new branch.
+The `legacy/` directory contains the same original sketches, YAML and Swedish
+readme, so the old material travels with the new code.
 
 ## Repository layout
 
